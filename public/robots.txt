@@ -1,0 +1,3 @@
+# Disallow all web crawlers from indexing Strapi admin backend and APIs
+User-agent: *
+Disallow: /
