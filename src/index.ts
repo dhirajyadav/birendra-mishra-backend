@@ -498,18 +498,12 @@ export default {
           strapi.log.info('✓ Homepage Single Type successfully populated with all 10 sections & SEO data!');
         }
 
-        // 8. Auto-migrate Executive Profile bioParagraph1/2/3 into single bio editor
+        // 8. Ensure Executive Profile has unified bio populated
         if (existingHomepage && existingHomepage.meetBirendra && !existingHomepage.meetBirendra.bio) {
-          const mb = existingHomepage.meetBirendra;
-          const p1 = (mb.bioParagraph1 || initialHomepageData.meetBirendra?.bioParagraph1 || '').trim();
-          const p2 = (mb.bioParagraph2 || initialHomepageData.meetBirendra?.bioParagraph2 || '').trim();
-          const p3 = (mb.bioParagraph3 || initialHomepageData.meetBirendra?.bioParagraph3 || '').trim();
-          const combined = [p1, p2, p3]
-            .filter(Boolean)
-            .map((p: string) => p.startsWith('<p>') ? p : `<p>${p}</p>`)
-            .join('');
+          const mb = existingHomepage.meetBirendra as any;
+          const fallbackBio = initialHomepageData.meetBirendra?.bio || '';
 
-          if (combined) {
+          if (fallbackBio) {
             const docId = existingHomepage.documentId || existingHomepage.id;
             try {
               if (strapi.documents) {
@@ -518,7 +512,7 @@ export default {
                   data: {
                     meetBirendra: {
                       ...mb,
-                      bio: combined,
+                      bio: fallbackBio,
                     },
                   },
                   status: 'published',
@@ -528,12 +522,12 @@ export default {
                   data: {
                     meetBirendra: {
                       ...mb,
-                      bio: combined,
+                      bio: fallbackBio,
                     },
                   },
                 });
               }
-              strapi.log.info('✓ Successfully migrated Executive Profile bioParagraph1/2/3 into single unified bio editor.');
+              strapi.log.info('✓ Successfully ensured Executive Profile unified bio editor is populated.');
             } catch (migErr: any) {
               strapi.log.debug(`Bio migration notice: ${migErr.message}`);
             }

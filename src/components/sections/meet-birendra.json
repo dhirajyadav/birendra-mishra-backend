@@ -61,30 +61,6 @@
         "output": "HTML"
       }
     },
-    "bioParagraph1": {
-      "type": "customField",
-      "customField": "plugin::ckeditor.CKEditor",
-      "options": {
-        "preset": "standard",
-        "output": "HTML"
-      }
-    },
-    "bioParagraph2": {
-      "type": "customField",
-      "customField": "plugin::ckeditor.CKEditor",
-      "options": {
-        "preset": "standard",
-        "output": "HTML"
-      }
-    },
-    "bioParagraph3": {
-      "type": "customField",
-      "customField": "plugin::ckeditor.CKEditor",
-      "options": {
-        "preset": "standard",
-        "output": "HTML"
-      }
-    },
     "capabilitiesHeading": {
       "type": "customField",
       "customField": "plugin::ckeditor.CKEditor",
