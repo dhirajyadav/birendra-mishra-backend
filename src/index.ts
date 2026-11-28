@@ -438,6 +438,123 @@ export default {
         strapi.log.debug(`Content Manager layout update notice: ${cmErr.message}`);
       }
 
+      // 6b. Enforce Clean Meet Birendra (Executive Profile) Layout (bio first, then capabilities)
+      try {
+        const meetKey = 'plugin_content_manager_configuration_components::sections.meet-birendra';
+        const meetSetting = await strapi.db.query('strapi::core-store').findOne({ where: { key: meetKey } });
+        if (meetSetting && meetSetting.value) {
+          const config = JSON.parse(meetSetting.value);
+          config.layouts.edit = [
+            [
+              { name: 'eyebrow', size: 6 },
+              { name: 'title', size: 6 },
+            ],
+            [
+              { name: 'subheadline', size: 12 },
+            ],
+            [
+              { name: 'photo', size: 6 },
+              { name: 'photoBadgeText', size: 6 },
+            ],
+            [
+              { name: 'metricHighlightText', size: 12 },
+            ],
+            [
+              { name: 'metric1Value', size: 3 },
+              { name: 'metric1Label', size: 3 },
+              { name: 'metric2Value', size: 3 },
+              { name: 'metric2Label', size: 3 },
+            ],
+            [
+              { name: 'tagBadges', size: 12 },
+            ],
+            // meetBirendra.bio COMES FIRST
+            [
+              { name: 'bio', size: 12 },
+            ],
+            // THEN capabilitiesHeading & capabilitiesLead
+            [
+              { name: 'capabilitiesHeading', size: 12 },
+            ],
+            [
+              { name: 'capabilitiesLead', size: 12 },
+            ],
+            [
+              { name: 'capabilityValueCards', size: 12 },
+            ],
+            [
+              { name: 'philosophyQuote', size: 12 },
+            ],
+            [
+              { name: 'connectTitle', size: 6 },
+              { name: 'connectCtaText', size: 6 },
+            ],
+            [
+              { name: 'connectDescription', size: 8 },
+              { name: 'connectCtaUrl', size: 4 },
+            ],
+          ];
+
+          if (!config.metadatas) config.metadatas = {};
+          delete config.metadatas.bioParagraph1;
+          delete config.metadatas.bioParagraph2;
+          delete config.metadatas.bioParagraph3;
+
+          config.metadatas.bio = {
+            edit: {
+              label: 'Executive Biography Narrative (Unified Editor)',
+              description: 'Executive background narrative. Press Enter for clean paragraph breaks.',
+              placeholder: 'Write executive biography...',
+              visible: true,
+              editable: true,
+            },
+            list: {
+              label: 'Bio',
+              searchable: false,
+              sortable: false,
+            },
+          };
+
+          config.metadatas.capabilitiesHeading = {
+            edit: {
+              label: 'Strategic Capabilities Heading',
+              description: 'Heading for strategic capabilities section.',
+              placeholder: 'Strategic Capabilities & Value to Organisation',
+              visible: true,
+              editable: true,
+            },
+            list: {
+              label: 'Capabilities Heading',
+              searchable: false,
+              sortable: false,
+            },
+          };
+
+          config.metadatas.capabilitiesLead = {
+            edit: {
+              label: 'Strategic Capabilities Lead Text',
+              description: 'Introductory lead text for strategic capabilities.',
+              placeholder: '',
+              visible: true,
+              editable: true,
+            },
+            list: {
+              label: 'Capabilities Lead',
+              searchable: false,
+              sortable: false,
+            },
+          };
+
+          await strapi.db.query('strapi::core-store').update({
+            where: { id: meetSetting.id },
+            data: { value: JSON.stringify(config) },
+          });
+          strapi.log.info('✓ Meet Birendra (Executive Profile) layout configured: bio first, then capabilitiesHeading.');
+        }
+      } catch (meetErr: any) {
+        strapi.log.debug(`Meet Birendra layout update notice: ${meetErr.message}`);
+      }
+
       // 7. Seed/Enrich Homepage Single Type if empty or partially empty
       try {
         let existingHomepage = null;

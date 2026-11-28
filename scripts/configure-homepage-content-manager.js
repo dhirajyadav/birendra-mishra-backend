@@ -1,8 +1,12 @@
-const Database = require('better-sqlite3');
 const path = require('path');
-
-const dbPath = path.resolve(__dirname, '../.tmp/data.db');
-const db = new Database(dbPath);
+let db;
+try {
+  const Database = require('better-sqlite3');
+  db = new Database(path.resolve(__dirname, '../.tmp/data.db'));
+} catch {
+  const { DatabaseSync } = require('node:sqlite');
+  db = new DatabaseSync(path.resolve(__dirname, '../.tmp/data.db'));
+}
 
 const key = 'plugin_content_manager_configuration_content_types::api::homepage.homepage';
 const existingRow = db.prepare('SELECT id, value FROM strapi_core_store_settings WHERE key = ?').get(key);
@@ -145,6 +149,121 @@ if (existingRow) {
     null
   );
   console.log('✓ Inserted Homepage Content Manager layout.');
+}
+
+// Also configure Meet Birendra (Executive Profile) Component layout
+const meetKey = 'plugin_content_manager_configuration_components::sections.meet-birendra';
+const existingMeetRow = db.prepare('SELECT id, value FROM strapi_core_store_settings WHERE key = ?').get(meetKey);
+
+if (existingMeetRow) {
+  try {
+    const meetConfig = JSON.parse(existingMeetRow.value);
+    meetConfig.layouts.edit = [
+      [
+        { name: 'eyebrow', size: 6 },
+        { name: 'title', size: 6 },
+      ],
+      [
+        { name: 'subheadline', size: 12 },
+      ],
+      [
+        { name: 'photo', size: 6 },
+        { name: 'photoBadgeText', size: 6 },
+      ],
+      [
+        { name: 'metricHighlightText', size: 12 },
+      ],
+      [
+        { name: 'metric1Value', size: 3 },
+        { name: 'metric1Label', size: 3 },
+        { name: 'metric2Value', size: 3 },
+        { name: 'metric2Label', size: 3 },
+      ],
+      [
+        { name: 'tagBadges', size: 12 },
+      ],
+      // meetBirendra.bio COMES FIRST
+      [
+        { name: 'bio', size: 12 },
+      ],
+      // THEN capabilitiesHeading & capabilitiesLead
+      [
+        { name: 'capabilitiesHeading', size: 12 },
+      ],
+      [
+        { name: 'capabilitiesLead', size: 12 },
+      ],
+      [
+        { name: 'capabilityValueCards', size: 12 },
+      ],
+      [
+        { name: 'philosophyQuote', size: 12 },
+      ],
+      [
+        { name: 'connectTitle', size: 6 },
+        { name: 'connectCtaText', size: 6 },
+      ],
+      [
+        { name: 'connectDescription', size: 8 },
+        { name: 'connectCtaUrl', size: 4 },
+      ],
+    ];
+
+    if (!meetConfig.metadatas) meetConfig.metadatas = {};
+    delete meetConfig.metadatas.bioParagraph1;
+    delete meetConfig.metadatas.bioParagraph2;
+    delete meetConfig.metadatas.bioParagraph3;
+
+    meetConfig.metadatas.bio = {
+      edit: {
+        label: 'Executive Biography Narrative (Unified Editor)',
+        description: 'Executive background narrative. Press Enter for clean paragraph breaks.',
+        placeholder: 'Write executive biography...',
+        visible: true,
+        editable: true,
+      },
+      list: {
+        label: 'Bio',
+        searchable: false,
+        sortable: false,
+      },
+    };
+
+    meetConfig.metadatas.capabilitiesHeading = {
+      edit: {
+        label: 'Strategic Capabilities Heading',
+        description: 'Heading for strategic capabilities section.',
+        placeholder: 'Strategic Capabilities & Value to Organisation',
+        visible: true,
+        editable: true,
+      },
+      list: {
+        label: 'Capabilities Heading',
+        searchable: false,
+        sortable: false,
+      },
+    };
+
+    meetConfig.metadatas.capabilitiesLead = {
+      edit: {
+        label: 'Strategic Capabilities Lead Text',
+        description: 'Introductory lead text for strategic capabilities.',
+        placeholder: '',
+        visible: true,
+        editable: true,
+      },
+      list: {
+        label: 'Capabilities Lead',
+        searchable: false,
+        sortable: false,
+      },
+    };
+
+    db.prepare('UPDATE strapi_core_store_settings SET value = ? WHERE id = ?').run(JSON.stringify(meetConfig), existingMeetRow.id);
+    console.log('✓ Updated Meet Birendra Component layout: bio first, then capabilitiesHeading.');
+  } catch (err) {
+    console.error('Error updating meet birendra layout:', err);
+  }
 }
 
 db.close();
