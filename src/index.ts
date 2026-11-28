@@ -497,6 +497,48 @@ export default {
           }
           strapi.log.info('✓ Homepage Single Type successfully populated with all 10 sections & SEO data!');
         }
+
+        // 8. Auto-migrate Executive Profile bioParagraph1/2/3 into single bio editor
+        if (existingHomepage && existingHomepage.meetBirendra && !existingHomepage.meetBirendra.bio) {
+          const mb = existingHomepage.meetBirendra;
+          const p1 = (mb.bioParagraph1 || initialHomepageData.meetBirendra?.bioParagraph1 || '').trim();
+          const p2 = (mb.bioParagraph2 || initialHomepageData.meetBirendra?.bioParagraph2 || '').trim();
+          const p3 = (mb.bioParagraph3 || initialHomepageData.meetBirendra?.bioParagraph3 || '').trim();
+          const combined = [p1, p2, p3]
+            .filter(Boolean)
+            .map((p: string) => p.startsWith('<p>') ? p : `<p>${p}</p>`)
+            .join('');
+
+          if (combined) {
+            const docId = existingHomepage.documentId || existingHomepage.id;
+            try {
+              if (strapi.documents) {
+                await strapi.documents('api::homepage.homepage').update({
+                  documentId: docId,
+                  data: {
+                    meetBirendra: {
+                      ...mb,
+                      bio: combined,
+                    },
+                  },
+                  status: 'published',
+                });
+              } else {
+                await strapi.entityService.update('api::homepage.homepage', existingHomepage.id, {
+                  data: {
+                    meetBirendra: {
+                      ...mb,
+                      bio: combined,
+                    },
+                  },
+                });
+              }
+              strapi.log.info('✓ Successfully migrated Executive Profile bioParagraph1/2/3 into single unified bio editor.');
+            } catch (migErr: any) {
+              strapi.log.debug(`Bio migration notice: ${migErr.message}`);
+            }
+          }
+        }
       } catch (hpErr: any) {
         strapi.log.warn(`Homepage seeding notice: ${hpErr.message}`);
       }

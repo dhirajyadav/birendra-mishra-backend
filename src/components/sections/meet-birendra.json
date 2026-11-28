@@ -53,6 +53,14 @@
       "repeatable": true,
       "component": "shared.tag-badge"
     },
+    "bio": {
+      "type": "customField",
+      "customField": "plugin::ckeditor.CKEditor",
+      "options": {
+        "preset": "standard",
+        "output": "HTML"
+      }
+    },
     "bioParagraph1": {
       "type": "customField",
       "customField": "plugin::ckeditor.CKEditor",

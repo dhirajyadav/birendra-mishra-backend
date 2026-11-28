@@ -266,6 +266,14 @@ export interface SectionsMeetBirendra extends Struct.ComponentSchema {
     icon: 'user';
   };
   attributes: {
+    bio: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor.CKEditor',
+        {
+          output: 'HTML';
+          preset: 'standard';
+        }
+      >;
     bioParagraph1: Schema.Attribute.RichText &
       Schema.Attribute.CustomField<
         'plugin::ckeditor.CKEditor',
